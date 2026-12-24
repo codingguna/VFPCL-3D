@@ -1,9 +1,9 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useProgress } from '@react-three/drei';
-import { Eye, EyeOff, Moon, Sun, Sunrise, Wrench, X } from 'lucide-react';
+import { DoorOpen, Eye, EyeOff, Moon, Sun, Sunrise, Wrench, X } from 'lucide-react';
 import { BottleStudio } from './components/BottleStudio';
-import { SceneMeta, ShopScene } from './components/ShopScene';
+import { DoorKey, DoorsState, SceneMeta, ShopScene } from './components/ShopScene';
 import {
   CAMERA_VIEWS,
   LightingMode,
@@ -12,6 +12,14 @@ import {
   PRODUCTS,
   ProductId,
 } from './data/catalog';
+
+const DOOR_LABELS: Array<{ key: DoorKey; label: string; kind: string }> = [
+  { key: 'frontShutter', label: 'Front Shutter', kind: 'Wide Rolling' },
+  { key: 'oilShutter', label: 'Oil Storage Shutter', kind: 'Wide Rolling' },
+  { key: 'rawShutter', label: 'Raw Material Shutter', kind: 'Wide Rolling' },
+  { key: 'sideDoor', label: 'Side Door', kind: 'Single Hinged' },
+  { key: 'restroomDoor', label: 'Restroom Door', kind: 'Single Hinged' },
+];
 
 function LoadingScreen({ visible }: { visible: boolean }) {
   const { progress } = useProgress();
@@ -46,6 +54,15 @@ export default function App() {
   const [roofVisible, setRoofVisible] = useState(true);
   const [lightingMode, setLightingMode] = useState<LightingMode>('day');
 
+  const [doorsOpenMenu, setDoorsOpenMenu] = useState(false);
+  const [doorsState, setDoorsState] = useState<DoorsState>({
+    frontShutter: true,
+    oilShutter: true,
+    rawShutter: true,
+    sideDoor: true,
+    restroomDoor: true,
+  });
+
   const [selectedProduct, setSelectedProduct] = useState<ProductId | null>(null);
   const [selectedMachine, setSelectedMachine] = useState<MachineId | null>(null);
 
@@ -65,7 +82,7 @@ export default function App() {
   const handleSelectView = (viewId: string) => {
     setActiveView(viewId);
     setCameraRequestId((n) => n + 1);
-    if (viewId === 'cutaway') {
+    if (viewId === 'cutaway' || viewId === 'storage') {
       setRoofVisible(false);
     }
     if (viewId === 'front') {
@@ -81,6 +98,20 @@ export default function App() {
         setCameraRequestId((n) => n + 1);
       }
       return next;
+    });
+  };
+
+  const handleToggleDoor = (key: DoorKey) => {
+    setDoorsState((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const setAllDoors = (open: boolean) => {
+    setDoorsState({
+      frontShutter: open,
+      oilShutter: open,
+      rawShutter: open,
+      sideDoor: open,
+      restroomDoor: open,
     });
   };
 
@@ -105,7 +136,7 @@ export default function App() {
             shadows
             dpr={[1, 2]}
             camera={{
-              position: meta.cameras.Cam_Front?.position ?? [0.2, 2.35, 9.2],
+              position: meta.cameras.Cam_Front?.position ?? [0.5, 2.75, 9.8],
               fov: meta.cameras.Cam_Front?.fov ?? 42.6,
               near: 0.08,
               far: 120,
@@ -118,6 +149,8 @@ export default function App() {
                 cameraRequestId={cameraRequestId}
                 roofVisible={roofVisible}
                 lightingMode={lightingMode}
+                doorsState={doorsState}
+                onToggleDoor={handleToggleDoor}
                 onSelectProduct={(id) => {
                   setSelectedMachine(null);
                   setSelectedProduct(id);
@@ -142,6 +175,15 @@ export default function App() {
 
       {/* Top right controls */}
       <div className="top-controls">
+        <button
+          className={`ctrl-btn ${doorsOpenMenu ? 'active' : ''}`}
+          onClick={() => setDoorsOpenMenu((o) => !o)}
+          title="Animate shutters and hinged doors"
+        >
+          <DoorOpen size={15} />
+          Doors
+        </button>
+
         <button
           className={`ctrl-btn ${!roofVisible ? 'active' : ''}`}
           onClick={handleToggleRoof}
@@ -172,6 +214,55 @@ export default function App() {
           </button>
         </div>
       </div>
+
+      {/* Animated Doors & Shutters control panel */}
+      {doorsOpenMenu && (
+        <div className="doors-panel glass-panel">
+          <div className="card-header" style={{ marginBottom: 8 }}>
+            <div>
+              <div className="brand-eyebrow">Live Animation</div>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>Doors &amp; Shutters</div>
+            </div>
+            <button
+              className="close-btn"
+              onClick={() => setDoorsOpenMenu(false)}
+              aria-label="Close doors panel"
+            >
+              <X size={14} />
+            </button>
+          </div>
+
+          <div className="door-list">
+            {DOOR_LABELS.map(({ key, label, kind }) => {
+              const isOpen = doorsState[key];
+              return (
+                <button
+                  key={key}
+                  className="door-row"
+                  onClick={() => handleToggleDoor(key)}
+                >
+                  <div style={{ textAlign: 'left' }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: '#f8fafc' }}>{label}</div>
+                    <div style={{ fontSize: 10.5, color: '#94a3b8' }}>{kind}</div>
+                  </div>
+                  <span className={`door-badge ${isOpen ? 'open' : 'closed'}`}>
+                    {isOpen ? 'Open' : 'Closed'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="door-actions">
+            <button className="door-action-btn" onClick={() => setAllDoors(true)}>
+              Open All
+            </button>
+            <button className="door-action-btn" onClick={() => setAllDoors(false)}>
+              Close All
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Machine inspector card */}
       {selectedMachine && (
@@ -215,7 +306,7 @@ export default function App() {
 
       {/* Hint pill */}
       <div className="hint-pill">
-        Drag to orbit · Scroll to zoom · Click any bottle or machine to inspect
+        Drag to orbit · Scroll to zoom · Click any bottle, machine, door, or shutter
       </div>
 
       {/* Bottom tour camera bar */}

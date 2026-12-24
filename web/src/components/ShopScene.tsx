@@ -24,12 +24,24 @@ export interface SceneMeta {
   roofObjects: string[];
 }
 
+export type DoorKey = 'frontShutter' | 'oilShutter' | 'rawShutter' | 'sideDoor' | 'restroomDoor';
+
+export interface DoorsState {
+  frontShutter: boolean;
+  oilShutter: boolean;
+  rawShutter: boolean;
+  sideDoor: boolean;
+  restroomDoor: boolean;
+}
+
 interface ShopSceneProps {
   meta: SceneMeta;
   activeCameraKey: string;
   cameraRequestId: number;
   roofVisible: boolean;
   lightingMode: LightingMode;
+  doorsState: DoorsState;
+  onToggleDoor: (key: DoorKey) => void;
   onSelectProduct: (id: ProductId) => void;
   onSelectMachine: (id: MachineId) => void;
 }
@@ -53,14 +65,14 @@ const LIGHTING_PRESETS: Record<
   day: {
     bg: '#b9d5ea',
     fogColor: '#cfe2f0',
-    ambientInt: 0.45,
+    ambientInt: 0.48,
     hemiSky: '#d8ecff',
     hemiGround: '#8b6a48',
-    hemiInt: 0.75,
+    hemiInt: 0.78,
     sunPos: [9, 14, 11],
     sunColor: '#fff5e1',
     sunInt: 2.3,
-    interiorInt: 2.6,
+    interiorInt: 2.8,
     envInt: 0.65,
   },
   sunset: {
@@ -73,37 +85,59 @@ const LIGHTING_PRESETS: Record<
     sunPos: [-12, 5.5, 9],
     sunColor: '#ff9d52',
     sunInt: 2.0,
-    interiorInt: 5.2,
+    interiorInt: 5.5,
     envInt: 0.45,
   },
   night: {
     bg: '#101826',
     fogColor: '#131d2d',
-    ambientInt: 0.22,
+    ambientInt: 0.24,
     hemiSky: '#3b4e73',
     hemiGround: '#1a1e24',
-    hemiInt: 0.32,
+    hemiInt: 0.34,
     sunPos: [6, 12, 8],
     sunColor: '#9db8ff',
     sunInt: 0.45,
-    interiorInt: 8.5,
+    interiorInt: 9.0,
     envInt: 0.22,
   },
 };
 
+function matchDoorKey(objectName: string): DoorKey | null {
+  if (objectName.includes('Shutter_Front_Blade') || objectName.includes('Front_Shutter_Hood')) {
+    return 'frontShutter';
+  }
+  if (objectName.includes('Shutter_Oil_Blade') || objectName.includes('Oil_Shutter_Hood')) {
+    return 'oilShutter';
+  }
+  if (objectName.includes('Shutter_Raw_Blade') || objectName.includes('Raw_Shutter_Hood')) {
+    return 'rawShutter';
+  }
+  if (objectName.includes('Side_Door_Pivot') || objectName.includes('Side_Door_Handle')) {
+    return 'sideDoor';
+  }
+  if (objectName.includes('RR_Door_Pivot')) {
+    return 'restroomDoor';
+  }
+  return null;
+}
+
 function findInteractiveHit(obj: THREE.Object3D): {
   product: ProductId | null;
   machine: MachineId | null;
+  door: DoorKey | null;
 } {
   let curr: THREE.Object3D | null = obj;
   while (curr) {
     const prod = matchProductId(curr.name);
-    if (prod) return { product: prod, machine: null };
+    if (prod) return { product: prod, machine: null, door: null };
     const mach = matchMachineId(curr.name);
-    if (mach) return { product: null, machine: mach };
+    if (mach) return { product: null, machine: mach, door: null };
+    const door = matchDoorKey(curr.name);
+    if (door) return { product: null, machine: null, door };
     curr = curr.parent;
   }
-  return { product: null, machine: null };
+  return { product: null, machine: null, door: null };
 }
 
 export function ShopScene({
@@ -112,6 +146,8 @@ export function ShopScene({
   cameraRequestId,
   roofVisible,
   lightingMode,
+  doorsState,
+  onToggleDoor,
   onSelectProduct,
   onSelectMachine,
 }: ShopSceneProps) {
@@ -119,7 +155,10 @@ export function ShopScene({
   const { camera } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
-  // Animation transition goal
+  // Refs to animated shutter blades & hinged door pivots
+  const doorRefs = useRef<Partial<Record<DoorKey, THREE.Object3D>>>({});
+
+  // Camera transition goal
   const goalRef = useRef<{
     active: boolean;
     pos: THREE.Vector3;
@@ -127,14 +166,21 @@ export function ShopScene({
     fov: number;
   }>({
     active: false,
-    pos: new THREE.Vector3(0.2, 2.35, 9.2),
-    target: new THREE.Vector3(0, 2.0, -1.5),
+    pos: new THREE.Vector3(0.5, 2.75, 9.8),
+    target: new THREE.Vector3(-0.2, 1.8, -2.2),
     fov: 42.6,
   });
 
-  // Enable shadows & tweak transparency cleanly on loaded GLB meshes
+  // Setup shadows, material transparency, and grab animated door/shutter references
   useEffect(() => {
+    const found: Partial<Record<DoorKey, THREE.Object3D>> = {};
     scene.traverse((child) => {
+      if (child.name === 'Shutter_Front_Blade') found.frontShutter = child;
+      if (child.name === 'Shutter_Oil_Blade') found.oilShutter = child;
+      if (child.name === 'Shutter_Raw_Blade') found.rawShutter = child;
+      if (child.name === 'Side_Door_Pivot') found.sideDoor = child;
+      if (child.name === 'RR_Door_Pivot') found.restroomDoor = child;
+
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         mesh.castShadow = !mesh.name.includes('Glass') && !mesh.name.includes('Ground_Soil');
@@ -156,8 +202,12 @@ export function ShopScene({
           mat.side = THREE.DoubleSide;
           mat.roughness = 0.65;
         }
+        if (mat && mat.name === 'Mat_Shutter_Grey') {
+          mat.side = THREE.DoubleSide;
+        }
       }
     });
+    doorRefs.current = found;
   }, [scene]);
 
   // Toggle roof visibility
@@ -180,11 +230,38 @@ export function ShopScene({
     goalRef.current.active = true;
   }, [activeCameraKey, cameraRequestId, meta]);
 
-  // Smooth camera glide
+  // Smooth camera glide + smooth rolling shutter / hinged door animation
   useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const doorAlpha = 1 - Math.exp(-5.5 * dt);
+
+    // Roll shutters cleanly out of top hood (Three.js Y-up => vertical axis is scale.y!)
+    const shutterMap: Array<[DoorKey, THREE.Object3D | undefined]> = [
+      ['frontShutter', doorRefs.current.frontShutter],
+      ['oilShutter', doorRefs.current.oilShutter],
+      ['rawShutter', doorRefs.current.rawShutter],
+    ];
+    for (const [key, obj] of shutterMap) {
+      if (!obj) continue;
+      const targetScaleY = doorsState[key] ? 0.08 : 1.0;
+      obj.scale.y = THREE.MathUtils.lerp(obj.scale.y, targetScaleY, doorAlpha);
+    }
+
+    // Swing hinged doors smoothly around their hinge edge (Three.js vertical axis is rotation.y!)
+    const sideDoor = doorRefs.current.sideDoor;
+    if (sideDoor) {
+      const targetYaw = doorsState.sideDoor ? -1.25 : 0.0;
+      sideDoor.rotation.y = THREE.MathUtils.lerp(sideDoor.rotation.y, targetYaw, doorAlpha);
+    }
+    const rrDoor = doorRefs.current.restroomDoor;
+    if (rrDoor) {
+      const targetYaw = doorsState.restroomDoor ? 1.15 : 0.0;
+      rrDoor.rotation.y = THREE.MathUtils.lerp(rrDoor.rotation.y, targetYaw, doorAlpha);
+    }
+
+    // Camera transition
     const g = goalRef.current;
     if (!g.active || !controlsRef.current) return;
-    const dt = Math.min(rawDelta, 0.05);
     const alpha = 1 - Math.exp(-5.0 * dt);
 
     camera.position.lerp(g.pos, alpha);
@@ -213,12 +290,15 @@ export function ShopScene({
     } else if (hit.machine) {
       e.stopPropagation();
       onSelectMachine(hit.machine);
+    } else if (hit.door) {
+      e.stopPropagation();
+      onToggleDoor(hit.door);
     }
   };
 
   const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
     const hit = findInteractiveHit(e.object);
-    if (hit.product || hit.machine) {
+    if (hit.product || hit.machine || hit.door) {
       e.stopPropagation();
       document.body.style.cursor = 'pointer';
     }
@@ -231,7 +311,7 @@ export function ShopScene({
   return (
     <>
       <color attach="background" args={[light.bg]} />
-      <fog attach="fog" args={[light.fogColor, 18, 42]} />
+      <fog attach="fog" args={[light.fogColor, 20, 48]} />
 
       <ambientLight intensity={light.ambientInt} />
       <hemisphereLight args={[light.hemiSky, light.hemiGround, light.hemiInt]} />
@@ -242,35 +322,18 @@ export function ShopScene({
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
         shadow-bias={-0.0005}
       />
 
-      {/* Interior practical lights for showcase, manufacturing bay & office */}
-      <pointLight
-        position={[-0.95, 2.35, -0.3]}
-        intensity={light.interiorInt}
-        distance={6}
-        decay={2}
-        color="#fff6e0"
-      />
-      <pointLight
-        position={[-2.15, 2.85, -3.5]}
-        intensity={light.interiorInt * 1.4}
-        distance={9}
-        decay={2}
-        color="#eef6ff"
-      />
-      <pointLight
-        position={[2.3, 2.7, -2.5]}
-        intensity={light.interiorInt * 1.15}
-        distance={8}
-        decay={2}
-        color="#ffefc9"
-      />
+      {/* Interior practical lights */}
+      <pointLight position={[0, 2.6, -1.2]} intensity={light.interiorInt} distance={7} decay={2} color="#fff6e0" />
+      <pointLight position={[-2.8, 2.9, -3.2]} intensity={light.interiorInt * 1.4} distance={10} decay={2} color="#eef6ff" />
+      <pointLight position={[3.2, 2.8, -2.8]} intensity={light.interiorInt * 1.2} distance={9} decay={2} color="#ffefc9" />
+      <pointLight position={[0, 2.9, -7.6]} intensity={light.interiorInt * 1.25} distance={10} decay={2} color="#fff4df" />
 
       <Environment preset={lightingMode === 'night' ? 'night' : 'city'} environmentIntensity={light.envInt} />
 
@@ -282,9 +345,9 @@ export function ShopScene({
       />
 
       <ContactShadows
-        position={[0, 0.01, -2.5]}
-        opacity={lightingMode === 'night' ? 0.55 : 0.35}
-        scale={22}
+        position={[0, 0.01, -3.0]}
+        opacity={lightingMode === 'night' ? 0.55 : 0.32}
+        scale={18}
         blur={2.2}
         far={8}
       />

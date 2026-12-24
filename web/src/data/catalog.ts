@@ -1,5 +1,9 @@
 export type ProductId = 'groundnut_1l' | 'sesame_1l' | 'coconut_1l' | 'siraazhi_5l';
-export type MachineId = 'mara_chekku_01' | 'mara_chekku_02' | 'balaji_machine';
+export type MachineId =
+  | 'wood_pressed_01'
+  | 'wood_pressed_02'
+  | 'coconut_crusher_screw'
+  | 'iron_expeller';
 export type LightingMode = 'day' | 'sunset' | 'night';
 
 export interface ProductInfo {
@@ -37,10 +41,11 @@ export interface CameraViewMeta {
 
 export const CAMERA_VIEWS: CameraViewMeta[] = [
   { id: 'front', label: 'Front', cameraKey: 'Cam_Front' },
-  { id: 'oil_rack', label: 'Oil Rack', cameraKey: 'Cam_OilRack' },
+  { id: 'oil_rack', label: 'Oil Racks', cameraKey: 'Cam_OilRack' },
   { id: 'hero_bottles', label: 'Hero Bottles', cameraKey: 'Cam_BottleCloseup' },
   { id: 'machines', label: 'Machines', cameraKey: 'Cam_Machines' },
   { id: 'office', label: 'Office', cameraKey: 'Cam_Office' },
+  { id: 'storage', label: 'Storage', cameraKey: 'Cam_Storage' },
   { id: 'cutaway', label: 'Cutaway', cameraKey: 'Cam_Cutaway' },
 ];
 
@@ -79,7 +84,7 @@ export const PRODUCTS: Record<ProductId, ProductInfo> = {
     method: 'Traditional Wooden Press (Mara Chekku)',
     description:
       'Rich amber sesame oil extracted slowly on our wooden pestle press, preserving natural antioxidants and traditional aroma for cooking and wellness.',
-    highlights: ['Warm amber natural sesame color', 'Slow cold extraction process', 'Red-cap bottle row on the showcase rack'],
+    highlights: ['Warm amber natural sesame color', 'Slow cold extraction process', 'Red-cap bottle row across all 3 racks'],
   },
   coconut_1l: {
     id: 'coconut_1l',
@@ -94,10 +99,10 @@ export const PRODUCTS: Record<ProductId, ProductInfo> = {
     oilEmissive: '#332d06',
     sizes: ['500 ml', '1 L'],
     defaultSize: '1 L',
-    method: 'Cold Wood-Pressed from Dried Copra',
+    method: 'Screw-Crushed Copra & Cold Wood-Pressed',
     description:
-      'Pale golden coconut oil pressed cleanly from sun-dried copra sourced directly through our farmer producer members.',
-    highlights: ['Clean pale-golden clarity', 'Multi-purpose culinary & hair use', 'Green-cap top row on the showcase rack'],
+      'Pale golden coconut oil prepared from sun-dried copra processed on our screw-type coconut crusher and cold wood-pressed on site.',
+    highlights: ['Clean pale-golden clarity', 'Multi-purpose culinary & hair use', 'Green-cap top row across all 3 racks'],
   },
   siraazhi_5l: {
     id: 'siraazhi_5l',
@@ -114,38 +119,47 @@ export const PRODUCTS: Record<ProductId, ProductInfo> = {
     defaultSize: '5 L Can',
     method: 'Traditional Wooden Press (Mara Chekku)',
     description:
-      'Bulk family-size handled 5-litre jerrycan stocked in the lower display bay for households, restaurants, and repeat customers.',
+      'Bulk family-size handled 5-litre jerrycan stocked in the lower display bays for households, restaurants, and repeat customers.',
     highlights: ['Built-in carry handle', 'Bottom bay display showcase', 'Cost-effective family & retail pack'],
   },
 };
 
 export const MACHINES: Record<MachineId, MachineInfo> = {
-  mara_chekku_01: {
-    id: 'mara_chekku_01',
-    name: 'Mara Chekku Press #1',
-    subtitle: 'Foreground Wood-Pressed Oil Extraction Unit',
-    bay: 'Manufacturing Bay — Front Right',
+  wood_pressed_01: {
+    id: 'wood_pressed_01',
+    name: 'Wood-Pressed Oil Machine #1',
+    subtitle: 'Traditional Mara Chekku Press (Black Mark)',
+    bay: 'Machine Bay — Front Outer Wall',
     description:
-      'Heavy-duty blue steel rotary wooden oil press with a stainless-steel conical hopper, turned wooden pestle (ulakkai), rear drive motor, and direct oil discharge valve.',
-    highlights: ['Low-RPM cold extraction', 'Stainless-steel hopper bowl', 'Direct collection spout with brass valve'],
+      'Blue steel rotary wooden oil press with a stainless-steel conical hopper, turned wooden pestle (ulakkai), rear motor drive, and brass oil discharge valve.',
+    highlights: ['Low-RPM cold wooden extraction', 'Preserves natural aroma & nutrients', 'Direct floor collection pot'],
   },
-  mara_chekku_02: {
-    id: 'mara_chekku_02',
-    name: 'Mara Chekku Press #2',
-    subtitle: 'Primary Rear Wood-Pressed Extraction Unit',
-    bay: 'Manufacturing Bay — Back Center',
+  wood_pressed_02: {
+    id: 'wood_pressed_02',
+    name: 'Wood-Pressed Oil Machine #2',
+    subtitle: 'Traditional Mara Chekku Press (Black Mark)',
+    bay: 'Machine Bay — Middle Outer Wall',
     description:
-      'Coimbatore-built wood-pressed oil extraction machine positioned near the green rear service door with dedicated wall starter boxes and floor collection vessel.',
-    highlights: ['Paired with wall-mounted electrical starters', 'Unheated natural oil output', 'Easy rear loading via green side door'],
+      'Second wood-pressed extraction unit lined up beside press #1 next to the bay windows, allowing parallel batches of groundnut and sesame oil.',
+    highlights: ['Parallel cold-press batch capacity', 'Unheated natural oil extraction', 'Wall-mounted electrical starter control'],
   },
-  balaji_machine: {
-    id: 'balaji_machine',
-    name: 'BALAJI Processing Unit',
-    subtitle: 'Auxiliary Seed / Milling Cabinet Machine',
-    bay: 'Manufacturing Bay — Rear Left',
+  coconut_crusher_screw: {
+    id: 'coconut_crusher_screw',
+    name: 'Coconut Crusher (Screw Type)',
+    subtitle: 'Copra / Coconut Screw Crusher (Yellow Mark)',
+    bay: 'Machine Bay — Rear Outer Wall',
     description:
-      'Vertical dark-blue cabinet unit supporting raw-material handling and pre-processing alongside our two wood-pressed oil extraction units.',
-    highlights: ['Compact vertical steel housing', 'Side belt pulley drive', 'Upper stainless-steel feed hopper'],
+      'Heavy-duty yellow-framed screw-type coconut crusher with a flared stainless-steel feed hopper, horizontal flanged screw barrel, flywheel belt drive, and direct discharge chute.',
+    highlights: ['Efficient dried copra pre-crushing', 'Horizontal screw-barrel extrusion', 'Feeds into green collection bin'],
+  },
+  iron_expeller: {
+    id: 'iron_expeller',
+    name: 'Iron Oil Expeller',
+    subtitle: 'Heavy Cast-Iron Expeller (Red Mark)',
+    bay: 'Machine Bay — Center Back Wall',
+    description:
+      'Industrial iron oil expeller positioned in front of the storage divider wall with a slatted pressing cage, heavy cast-iron gearbox & flywheel, tall seed hopper, oil drip tray, and stainless collection tank.',
+    highlights: ['High-throughput iron pressing cage', 'Dedicated cake discharge nozzle', 'Positioned next to both storage room doors'],
   },
 };
 
@@ -160,8 +174,9 @@ export function matchProductId(objectName: string): ProductId | null {
 }
 
 export function matchMachineId(objectName: string): MachineId | null {
-  if (objectName.includes('Mara_Chekku_01')) return 'mara_chekku_01';
-  if (objectName.includes('Mara_Chekku_02')) return 'mara_chekku_02';
-  if (objectName.includes('BALAJI')) return 'balaji_machine';
+  if (objectName.includes('Wood_Pressed_01')) return 'wood_pressed_01';
+  if (objectName.includes('Wood_Pressed_02')) return 'wood_pressed_02';
+  if (objectName.includes('Coconut_Crusher_Screw') || objectName.startsWith('CC_')) return 'coconut_crusher_screw';
+  if (objectName.includes('Iron_Expeller') || objectName.startsWith('EX_')) return 'iron_expeller';
   return null;
 }
