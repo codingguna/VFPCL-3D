@@ -1,0 +1,93 @@
+{
+  "glb": "/models/vanur_fpc_shop.glb",
+  "cameras": {
+    "Cam_Front": {
+      "position": [
+        0.2,
+        2.35,
+        9.2
+      ],
+      "target": [
+        0.0,
+        2.0,
+        -1.5
+      ],
+      "fov": 42.6
+    },
+    "Cam_OilRack": {
+      "position": [
+        -0.98,
+        1.65,
+        2.55
+      ],
+      "target": [
+        -0.98,
+        1.5,
+        -0.25
+      ],
+      "fov": 31.4
+    },
+    "Cam_BottleCloseup": {
+      "position": [
+        0.55,
+        1.6,
+        0.78
+      ],
+      "target": [
+        0.55,
+        1.46,
+        -0.3
+      ],
+      "fov": 23.8
+    },
+    "Cam_Machines": {
+      "position": [
+        -2.65,
+        2.25,
+        -1.25
+      ],
+      "target": [
+        -2.15,
+        1.25,
+        -4.35
+      ],
+      "fov": 49.4
+    },
+    "Cam_Office": {
+      "position": [
+        0.45,
+        1.85,
+        -0.72
+      ],
+      "target": [
+        2.65,
+        1.38,
+        -2.75
+      ],
+      "fov": 45.7
+    },
+    "Cam_Cutaway": {
+      "position": [
+        -6.8,
+        7.6,
+        6.5
+      ],
+      "target": [
+        0.0,
+        1.2,
+        -3.0
+      ],
+      "fov": 39.8
+    }
+  },
+  "roofObjects": [
+    "Roof_Corrugated_Sheet",
+    "Roof_Purlin_-0.8",
+    "Roof_Purlin_1.0",
+    "Roof_Purlin_3.0",
+    "Roof_Purlin_5.0",
+    "Roof_Purlin_6.3",
+    "Roof_Tank_Stand",
+    "Roof_Water_Tank"
+  ]
+}
