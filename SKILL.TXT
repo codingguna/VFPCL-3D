@@ -1,0 +1,72 @@
+VANUR FARMER PRODUCER COMPANY LIMITED - 3D PROJECT
+Skills, MCP Servers & Skill Packs Used
+================================================================
+
+1. SKILLS DIRECTLY READ / INVOKED IN THIS PROJECT
+----------------------------------------------------------------
+- using-superpowers
+  Source: superpowers plugin (C:\Users\Admin\.gemini\config\plugins\superpowers\skills\using-superpowers\SKILL.md)
+  Role: Checked applicable skills before planning and execution.
+
+- brainstorming
+  Source: superpowers plugin (C:\Users\Admin\.gemini\config\plugins\superpowers\skills\brainstorming\SKILL.md)
+  Role: Clarified project goal (overall interactive 3D preview), analyzed real shop photos, mapped floor plan, and presented build approaches (Blender Digital Twin + React Three Fiber).
+
+- agy-customizations
+  Source: built-in (C:\Users\Admin\.gemini\antigravity\builtin\skills\agy-customizations\SKILL.md)
+  Role: Verified global skill discovery rules (~/.gemini/config/skills/), SKILL.md frontmatter requirements, and mcp_config.json schema for wiring MCP servers.
+
+- blender
+  Source: antigravity-plugins-official/plugin/blender (C:\Users\Admin\.gemini\config\plugins\blender\skills\blender\SKILL.md)
+  Role: Checked official Blender Lab MCP requirements before following the manual ahujasid/mcp-for-blender addon.py setup requested for Blender 3.6 LTS.
+
+
+2. MCP SERVERS & PLUGINS USED
+----------------------------------------------------------------
+- mcp-for-blender (v2.7.0 server + addon.py v2.11, protocol 23)
+  Repo: https://github.com/ahujasid/mcp-for-blender
+  Role: Connected directly to Blender 3.6.23 LTS on port 9876 to inspect scene state, build all 449 objects across 10 collections, create PBR & real-photo signage materials, configure lights & 6 tour cameras, visually inspect rendered frames (look tool), switch viewport shading, and export web/public/models/vanur_fpc_shop.glb + scene_meta.json.
+
+- cad_cad (gemcad_status)
+  Source: antigravity-plugins-official/plugin/cad
+  Role: Initial CAD/Blender adapter readiness check.
+
+- Installed Marketplace Plugins Available in Environment:
+  * Blender (antigravity-plugins-official/plugin/blender)
+  * CAD and Simulation (antigravity-plugins-official/plugin/cad)
+  * Tripo 3D (antigravity-plugins-partners/plugin/tripo-3d)
+
+
+3. INSTALLED 3D & BLENDER SKILL PACKS (201 SKILLS GLOBAL)
+----------------------------------------------------------------
+Installed to C:\Users\Admin\.gemini\config\skills\ during setup:
+
+- arjun988/blender-skills (95 skills + 9 shared references/ docs)
+  Repo: https://github.com/arjun988/blender-skills
+  Note: Fixed duplicate YAML key "role" in blender-director/SKILL.md.
+
+- EL4CTEO/blender-skills (28 skills)
+  Repo: https://github.com/EL4CTEO/blender-skills
+
+- digitalkeed/blender-agent-skills (8 skills)
+  Repo: https://github.com/digitalkeed/blender-agent-skills
+  Note: Bundled scene_audit.py, build_examples.py, and briefs.md into 3d-art-director/references/ and updated links.
+
+- MengTo/Skills - agent-skills/3d/ (51 skills)
+  Repo: https://github.com/MengTo/Skills
+
+- MonumentalSystems/Atlas-Agent-Teams - teams/3d-design/skills/ (9 skills)
+  Repo: https://github.com/MonumentalSystems/Atlas-Agent-Teams
+  Note: Prefixed atlas-3d-* to prevent collisions with arjun988 and the official Blender plugin.
+
+- majidmanzarpour/threejs-game-skills (10 skills)
+  Repo: https://github.com/majidmanzarpour/threejs-game-skills
+
+
+4. FRONTEND STACK (d:\software\3d\web)
+----------------------------------------------------------------
+- Vite 8.4.6 + @vitejs/plugin-react 6.4.0 (OXC)
+- React 18.3.1 + TypeScript 5.6.3
+- Three.js 0.169.0
+- @react-three/fiber 8.17.10 + @react-three/drei 9.114.3
+- lucide-react 0.454.0
