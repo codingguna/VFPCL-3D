@@ -26,6 +26,7 @@ function LoadingScreen({ visible }: { visible: boolean }) {
   if (!visible) return null;
   return (
     <div className="loader-overlay">
+      <img className="loader-logo" src="/icons/vfpcl-logo.png" alt="VFPCL Logo" />
       <div className="brand-eyebrow">Vanur Farmer Producer Co. Ltd.</div>
       <div style={{ fontSize: 18, fontWeight: 700 }}>Loading 3D Shop &amp; Unit…</div>
       <div className="loader-bar-wrap">
@@ -168,9 +169,12 @@ export default function App() {
 
       {/* Brand badge */}
       <div className="brand-card glass-panel">
-        <div className="brand-eyebrow">Siraazhi · Wood-Pressed Oils</div>
-        <div className="brand-title">Vanur Farmer Producer Co. Ltd.</div>
-        <div className="brand-sub">Kiliyanur / Thailapuram · Interactive 3D Shop &amp; Unit</div>
+        <img className="brand-logo" src="/icons/vfpcl-logo.png" alt="VFPCL Logo" />
+        <div className="brand-text">
+          <div className="brand-eyebrow">Siraazhi · Wood-Pressed Oils</div>
+          <div className="brand-title">Vanur Farmer Producer Co. Ltd.</div>
+          <div className="brand-sub">Kiliyanur / Thailapuram · Interactive 3D Shop &amp; Unit</div>
+        </div>
       </div>
 
       {/* Top right controls */}
